@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gesture Controlled Smart Home - Image Model</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.25), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(239,68,68,0.20), transparent 35%),
+        #020617;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #38bdf8;
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: auto;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid #334155;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 0 35px rgba(56,189,248,0.20);
+    }
+
+    button {
+      padding: 14px 26px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #020617;
+      font-weight: bold;
+      font-size: 17px;
+      cursor: pointer;
+      margin: 8px;
+    }
+
+    button:hover {
+      box-shadow: 0 0 20px rgba(56,189,248,0.7);
+      transform: translateY(-2px);
+    }
+
+    #message {
+      max-width: 750px;
+      margin: 18px auto;
+      background: #020617;
+      border: 1px solid #38bdf8;
+      color: #facc15;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 25px;
+      margin-top: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .panel h2 {
+      color: #38bdf8;
+      margin-bottom: 15px;
+    }
+
+    #webcam-container canvas {
+      width: 300px;
+      height: 300px;
+      max-width: 100%;
+      border-radius: 18px;
+      border: 3px solid #38bdf8;
+      background: #0f172a;
+    }
+
+    .camera-placeholder {
+      width: 300px;
+      height: 300px;
+      max-width: 100%;
+      margin: auto;
+      border-radius: 18px;
+      border: 3px dashed #334155;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      padding: 15px;
+    }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+
+    .info {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .info p {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .info h3 {
+      color: #facc15;
+      font-size: 20px;
+      min-height: 28px;
+    }
+
+    .bar {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    #confidenceFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      transition: 0.3s;
+    }
+
+    .bulbs {
+      display: flex;
+      justify-content: center;
+      gap: 35px;
+      flex-wrap: wrap;
+    }
+
+    .bulb-card {
+      width: 250px;
+      height: 335px;
+      background: linear-gradient(180deg, #0f172a, #020617);
+      border: 2px solid #334155;
+      border-radius: 25px;
+      padding: 22px 15px;
+      position: relative;
+      overflow: hidden;
+      transition: 0.4s;
+    }
+
+    .glow {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      opacity: 0;
+      filter: blur(8px);
+      transition: 0.4s;
+    }
+
+    .wire {
+      width: 8px;
+      height: 40px;
+      background: #64748b;
+      margin: auto;
+      border-radius: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .holder {
+      width: 78px;
+      height: 38px;
+      background: #64748b;
+      margin: auto;
+      border-radius: 8px 8px 16px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bulb {
+      width: 125px;
+      height: 125px;
+      background: #1e293b;
+      border: 4px solid #475569;
+      border-radius: 50%;
+      margin: 18px auto 0;
+      position: relative;
+      z-index: 2;
+      transition: 0.4s;
+    }
+
+    .bulb::before {
+      content: "";
+      width: 58px;
+      height: 34px;
+      background: #1e293b;
+      border-left: 4px solid #475569;
+      border-right: 4px solid #475569;
+      border-bottom: 4px solid #475569;
+      position: absolute;
+      left: 28px;
+      bottom: -28px;
+      border-radius: 0 0 14px 14px;
+      transition: 0.4s;
+    }
+
+    .bulb::after {
+      content: "";
+      width: 42px;
+      height: 42px;
+      background: rgba(255,255,255,0.18);
+      position: absolute;
+      top: 20px;
+      left: 22px;
+      border-radius: 50%;
+      filter: blur(1px);
+    }
+
+    .bulb-title {
+      margin-top: 48px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .bulb-state {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .normal-on {
+      border-color: #facc15;
+      box-shadow: 0 0 35px rgba(250,204,21,0.65);
+    }
+
+    .normal-on .bulb {
+      background: #facc15;
+      border-color: #fde68a;
+      box-shadow:
+        0 0 25px #facc15,
+        0 0 65px #facc15,
+        0 0 110px rgba(250,204,21,0.8);
+    }
+
+    .normal-on .bulb::before {
+      background: #facc15;
+      border-color: #fde68a;
+    }
+
+    .normal-on .glow {
+      opacity: 1;
+      background: radial-gradient(circle, rgba(250,204,21,0.75), transparent 70%);
+      animation: pulseYellow 1s infinite alternate;
+    }
+
+    .normal-on .bulb-state {
+      color: #facc15;
+    }
+
+    .emergency-on {
+      border-color: #ef4444;
+      box-shadow: 0 0 35px rgba(239,68,68,0.7);
+    }
+
+    .emergency-on .bulb {
+      background: #ef4444;
+      border-color: #fecaca;
+      box-shadow:
+        0 0 25px #ef4444,
+        0 0 70px #ef4444,
+        0 0 120px rgba(239,68,68,0.9);
+      animation: blink 0.5s infinite alternate;
+    }
+
+    .emergency-on .bulb::before {
+      background: #ef4444;
+      border-color: #fecaca;
+    }
+
+    .emergency-on .glow {
+      opacity: 1;
+      background: radial-gradient(circle, rgba(239,68,68,0.75), transparent 70%);
+      animation: pulseRed 0.5s infinite alternate;
+    }
+
+    .emergency-on .bulb-state {
+      color: #ef4444;
+    }
+
+    #label-container {
+      margin-top: 15px;
+      color: #cbd5e1;
+      line-height: 1.8;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    @keyframes pulseYellow {
+      from { transform: translateX(-50%) scale(0.9); opacity: 0.6; }
+      to { transform: translateX(-50%) scale(1.15); opacity: 1; }
+    }
+
+    @keyframes pulseRed {
+      from { transform: translateX(-50%) scale(0.9); opacity: 0.6; }
+      to { transform: translateX(-50%) scale(1.2); opacity: 1; }
+    }
+
+    @keyframes blink {
+      from { filter: brightness(0.8); }
+      to { filter: brightness(1.7); }
+    }
+
+    @media(max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .info-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Gesture Controlled Smart Home</h1>
+  <p class="sub">Image Model Based Bulb Control</p>
+
+  <div class="app">
+
+    <button onclick="init()">Start Camera</button>
+    <button onclick="testNormal()">Test Normal Bulb</button>
+    <button onclick="testEmergency()">Test Emergency Bulb</button>
+    <button onclick="testBoth()">Test Both Bulbs</button>
+    <button onclick="allOff()">All OFF</button>
+
+    <div id="message">Paste Image Model link, open with Live Server, then click Start Camera.</div>
+
+    <div class="grid">
+
+      <div class="panel">
+        <h2>Camera</h2>
+
+        <div id="webcam-container">
+          <div class="camera-placeholder">
+            Camera preview will appear here
+          </div>
+        </div>
+
+        <div id="label-container">
+          Model prediction will show here...
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Output</h2>
+
+        <div class="info-row">
+          <div class="info">
+            <p>Detected Gesture</p>
+            <h3 id="gestureText">Waiting...</h3>
+          </div>
+
+          <div class="info">
+            <p>Action</p>
+            <h3 id="actionText">No Action</h3>
+          </div>
+
+          <div class="info">
+            <p>Confidence</p>
+            <h3 id="confidenceText">0%</h3>
+            <div class="bar">
+              <div id="confidenceFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bulbs">
+
+          <div id="normalCard" class="bulb-card">
+            <div class="glow"></div>
+            <div class="wire"></div>
+            <div class="holder"></div>
+            <div class="bulb"></div>
+            <div class="bulb-title">Normal Bulb</div>
+            <div id="normalState" class="bulb-state">OFF</div>
+          </div>
+
+          <div id="emergencyCard" class="bulb-card">
+            <div class="glow"></div>
+            <div class="wire"></div>
+            <div class="holder"></div>
+            <div class="bulb"></div>
+            <div class="bulb-title">Emergency Bulb</div>
+            <div id="emergencyState" class="bulb-state">OFF</div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <script>
+    const MODEL_URL = "https://teachablemachine.withgoogle.com/models/H23GGqwNN/";
+
+    let model;
+    let webcam;
+    let maxPredictions;
+    let labelContainer;
+    let isRunning = false;
+
+    const message = document.getElementById("message");
+
+    const gestureText = document.getElementById("gestureText");
+    const actionText = document.getElementById("actionText");
+    const confidenceText = document.getElementById("confidenceText");
+    const confidenceFill = document.getElementById("confidenceFill");
+
+    const normalCard = document.getElementById("normalCard");
+    const emergencyCard = document.getElementById("emergencyCard");
+    const normalState = document.getElementById("normalState");
+    const emergencyState = document.getElementById("emergencyState");
+
+    function setMessage(text) {
+      message.innerHTML = text;
+    }
+
+    function updateInfo(gesture, action, confidence) {
+      gestureText.innerHTML = gesture;
+      actionText.innerHTML = action;
+
+      const percent = Math.round(confidence * 100);
+      confidenceText.innerHTML = percent + "%";
+      confidenceFill.style.width = percent + "%";
+    }
+
+    function allOff() {
+      normalCard.classList.remove("normal-on");
+      emergencyCard.classList.remove("emergency-on");
+
+      normalState.innerHTML = "OFF";
+      emergencyState.innerHTML = "OFF";
+
+      actionText.innerHTML = "Both Bulbs OFF";
+    }
+
+    function normalOn() {
+      emergencyCard.classList.remove("emergency-on");
+      emergencyState.innerHTML = "OFF";
+
+      normalCard.classList.add("normal-on");
+      normalState.innerHTML = "ON";
+    }
+
+    function emergencyOn() {
+      normalCard.classList.remove("normal-on");
+      normalState.innerHTML = "OFF";
+
+      emergencyCard.classList.add("emergency-on");
+      emergencyState.innerHTML = "ON";
+    }
+
+    function bothBulbsOn() {
+      normalCard.classList.add("normal-on");
+      emergencyCard.classList.add("emergency-on");
+
+      normalState.innerHTML = "ON";
+      emergencyState.innerHTML = "ON";
+    }
+
+    function testNormal() {
+      normalOn();
+      updateInfo("Test", "Normal Bulb ON", 1);
+    }
+
+    function testEmergency() {
+      emergencyOn();
+      updateInfo("Test", "Emergency Bulb ON", 1);
+    }
+
+    function testBoth() {
+      bothBulbsOn();
+      updateInfo("Test", "Both Bulbs ON", 1);
+    }
+
+    function handleClass(className, probability) {
+      const name = className.toLowerCase();
+
+      if (name.includes("hand up")) {
+        normalOn();
+        updateInfo(className, "Normal Bulb ON", probability);
+      }
+
+      else if (name.includes("hand down")) {
+        allOff();
+        updateInfo(className, "Both Bulbs OFF", probability);
+      }
+
+      else if (name.includes("both")) {
+        emergencyOn();
+        updateInfo(className, "Emergency Bulb ON", probability);
+      }
+
+      else if (name.includes("cross")) {
+        bothBulbsOn();
+        updateInfo(className, "Both Bulbs ON", probability);
+      }
+
+      else {
+        updateInfo(className, "No Action Mapped", probability);
+      }
+    }
+
+    async function init() {
+      if (MODEL_URL === "PASTE_YOUR_IMAGE_MODEL_LINK_HERE/") {
+        setMessage("First paste your Image Model link in MODEL_URL.");
+        return;
+      }
+
+      if (!MODEL_URL.endsWith("/")) {
+        setMessage("Model link must end with / slash.");
+        return;
+      }
+
+      try {
+        setMessage("Loading Image Model...");
+
+        model = await tmImage.load(
+          MODEL_URL + "model.json",
+          MODEL_URL + "metadata.json"
+        );
+
+        maxPredictions = model.getTotalClasses();
+
+        setMessage("Starting camera... allow permission.");
+
+        const flip = true;
+        webcam = new tmImage.Webcam(300, 300, flip);
+
+        await webcam.setup();
+        await webcam.play();
+
+        document.getElementById("webcam-container").innerHTML = "";
+        document.getElementById("webcam-container").appendChild(webcam.canvas);
+
+        labelContainer = document.getElementById("label-container");
+        labelContainer.innerHTML = "";
+
+        for (let i = 0; i < maxPredictions; i++) {
+          labelContainer.appendChild(document.createElement("div"));
+        }
+
+        isRunning = true;
+        setMessage("System started. Show gesture clearly.");
+        window.requestAnimationFrame(loop);
+
+      } catch (error) {
+        console.error(error);
+        setMessage("Error: " + error.message + "<br>Use Chrome/Edge + Live Server.");
+      }
+    }
+
+    async function loop() {
+      if (!isRunning) return;
+
+      webcam.update();
+      await predict();
+
+      window.requestAnimationFrame(loop);
+    }
+
+    async function predict() {
+      const prediction = await model.predict(webcam.canvas);
+
+      let bestClass = "";
+      let bestProbability = 0;
+
+      for (let i = 0; i < maxPredictions; i++) {
+        const className = prediction[i].className;
+        const probability = prediction[i].probability;
+        const percent = (probability * 100).toFixed(2);
+
+        labelContainer.childNodes[i].innerHTML =
+          className + " : " + percent + "%";
+
+        if (probability > bestProbability) {
+          bestProbability = probability;
+          bestClass = className;
+        }
+      }
+
+      if (bestProbability >= 0.65) {
+        handleClass(bestClass, bestProbability);
+      } else {
+        updateInfo("Not Clear", "Show gesture clearly", bestProbability);
+      }
+    }
+  </script>
+
+</body>
+</html>
